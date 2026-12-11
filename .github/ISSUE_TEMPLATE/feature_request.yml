@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an idea for Rabt.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the problem or use case, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Rabt help?
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Platforms
+      options:
+        - label: Android
+        - label: iPhone / iPad
+        - label: Windows
+        - label: macOS
+        - label: Linux

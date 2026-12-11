@@ -1,0 +1,415 @@
+{
+  "@@locale": "en",
+  "featureInput": "Trackpad & keyboard",
+  "featureMicrophone": "Microphone",
+  "featureCamera": "Camera",
+  "trackpad": "Trackpad",
+  "keyboard": "Keyboard",
+  "micAndCamera": "Mic & Camera",
+  "routeAuto": "Auto",
+  "computer": "Computer",
+  "computerLower": "computer",
+  "cancel": "Cancel",
+  "connect": "Connect",
+  "connecting": "Connecting…",
+  "retrying": "Retrying…",
+  "disconnect": "Disconnect",
+  "notConnected": "Not connected",
+  "connection": "Connection",
+  "settings": "Settings",
+  "pair": "Pair",
+  "pairComputer": "Pair computer",
+  "pairAComputer": "Pair a computer",
+  "save": "Save",
+  "ok": "OK",
+  "off": "Off",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "mirror": "Mirror",
+  "landscape": "Landscape",
+  "portrait": "Portrait",
+  "onWithMs": "On · {ms} ms",
+  "@onWithMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "on": "On",
+  "textSizeSmall": "Small",
+  "textSizeMedium": "Medium",
+  "textSizeLarge": "Large",
+  "textSizeExtraLarge": "Extra large",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "languageSystem": "System",
+  "errNoToken": "The computer did not issue a token.",
+  "errNoHost": "No address known for this computer.",
+  "errTls": "Could not verify the computer's identity.",
+  "errClosed": "The computer closed the connection.",
+  "errUnexpectedReply": "Unexpected reply.",
+  "errNoUsb": "No USB link. With the cable in, turn on USB tethering (Android) or Personal Hotspot (iPhone), and keep Rabt Desktop running.",
+  "errUnreachable": "Could not reach the computer. Are both devices on the same network?",
+  "errIdentityMismatch": "The computer's identity did not match.",
+  "errVersion": "Please update Rabt on both devices.",
+  "errDenied": "Pairing was not allowed on the computer.",
+  "errNotTrusted": "This computer no longer trusts this phone. Pair again.",
+  "errPairRequired": "Enter the pairing code shown on the computer.",
+  "errLocked": "Too many attempts. Wait 30 seconds and try again.",
+  "errBadCode": "Wrong pairing code.",
+  "errBusy": "Another phone is waiting for approval.",
+  "errRevoked": "Disconnected from the computer.",
+  "errGeneric": "Error",
+  "camNotFound": "No camera found.",
+  "camStartFailed": "Could not start the camera: {error}",
+  "@camStartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "camRestartFailed": "Could not restart the camera: {error}",
+  "@camRestartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "micNeedsConnection": "Connect to a computer first.",
+  "micPermission": "Microphone permission is needed.",
+  "micStartFailed": "Could not start the microphone: {error}",
+  "@micStartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "usbAndroidOnly": "Android only for now",
+  "tapToUseCable": "Tap to use the cable",
+  "tapToConnect": "Tap to connect",
+  "availableFeatures": "Available Features",
+  "useYourPhoneAs": "Use your phone as:",
+  "connectionMethod": "Connection Method",
+  "connectionMethodHint": "Use one, or both at the same time",
+  "yourComputers": "Your computers",
+  "yourComputersHint": "Paired once, reconnects automatically",
+  "trackpadSubtitle": "Control your computer with touchpad",
+  "keyboardSubtitle": "Type on your computer from your phone",
+  "start": "Start",
+  "micAndCameraSubtitle": "Use them in Zoom, Meet, Teams…",
+  "micOff": "Mic off",
+  "micMuted": "Muted",
+  "micOn": "Mic on",
+  "cameraOff": "Camera off",
+  "cameraHidden": "Hidden",
+  "cameraOn": "Camera on",
+  "lookingFor": "Looking for {name}",
+  "@lookingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairing": "Pairing",
+  "lastUsed": "Last used: {name}",
+  "@lastUsed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reconnect": "Reconnect",
+  "connectYourComputer": "Connect your computer",
+  "installDesktopHint": "Install Rabt Desktop, then scan its QR code.",
+  "connectedLower": "connected",
+  "forgetTitle": "Forget {name}?",
+  "@forgetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "forgetBody": "You will need to pair again to use it.",
+  "forget": "Forget",
+  "showVideo": "Show video",
+  "hideVideo": "Hide video",
+  "mutedStillConnected": "Muted · still connected",
+  "hiddenSendingBlack": "Hidden · sending black",
+  "waitingForConnection": "Waiting for connection",
+  "onVia": "On · via {link}",
+  "@onVia": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraFront": "Front",
+  "cameraBack": "Back",
+  "rotateDegrees": "Rotate {degrees}°",
+  "@rotateDegrees": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "videoHidden": "Video hidden",
+  "computerSeesBlack": "Your computer sees a black screen",
+  "playingInto": "Playing into \"{sink}\".",
+  "@playingInto": {
+    "placeholders": {
+      "sink": {
+        "type": "String"
+      }
+    }
+  },
+  "noAudioOutput": "The computer has no audio output for the microphone. Open Rabt Desktop for setup.",
+  "mediaHint": "Turn on the microphone, the camera, or both.\n\nIn Zoom, Meet or Teams on your computer, choose the camera named \"Rabt – <this phone>\" and the microphone \"Rabt Microphone\".",
+  "notConnectedTapToConnect": "Not connected · tap to connect",
+  "previousTrack": "Previous track",
+  "playPause": "Play / pause",
+  "nextTrack": "Next track",
+  "muteSound": "Mute",
+  "volumeDown": "Volume down",
+  "volumeUp": "Volume up",
+  "releaseModifiers": "Release all modifiers",
+  "edit": "Edit",
+  "delete": "Delete",
+  "restoreDefaults": "Restore defaults",
+  "customButtons": "CUSTOM BUTTONS",
+  "add": "Add",
+  "newButton": "New button",
+  "editButton": "Edit button",
+  "buttonLabel": "Label",
+  "modifiersFor": "Modifiers ({os})",
+  "@modifiersFor": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "keyField": "Key",
+  "sends": "Sends: {combo}",
+  "@sends": {
+    "placeholders": {
+      "combo": {
+        "type": "String"
+      }
+    }
+  },
+  "leftClick": "Left click",
+  "rightClick": "Right click",
+  "typeOn": "Type on {name}",
+  "@typeOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trackpadHero": "Your {device}, at your fingertips",
+  "@trackpadHero": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "dragging": "Dragging…",
+  "trackpadHelp": "Tap to click · Two fingers to scroll\nTwo-finger tap to right-click · Hold, then move to drag",
+  "scrollStrip": "SCROLL",
+  "tapToTypeOnComputer": "Tap here to type on the computer",
+  "typeHere": "Type here…",
+  "clearField": "Clear field (does not delete on the computer)",
+  "keysHeader": "KEYS",
+  "functionKeys": "FUNCTION KEYS",
+  "shortcutsFor": "SHORTCUTS · {os}",
+  "@shortcutsFor": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "scCopy": "Copy",
+  "scPaste": "Paste",
+  "scCut": "Cut",
+  "scUndo": "Undo",
+  "scRedo": "Redo",
+  "scSelectAll": "Select all",
+  "scSave": "Save",
+  "scFind": "Find",
+  "scNewTab": "New tab",
+  "scCloseTab": "Close tab",
+  "scReopenTab": "Reopen tab",
+  "scSwitchApp": "Switch app",
+  "scShowDesktop": "Show desktop",
+  "scTaskView": "Task view",
+  "scExplorer": "Explorer",
+  "scScreenshot": "Screenshot",
+  "scTaskManager": "Task Manager",
+  "scCloseWindow": "Close window",
+  "scLock": "Lock",
+  "scRefresh": "Refresh",
+  "scSpotlight": "Spotlight",
+  "scMissionControl": "Mission Control",
+  "scSwitchWindow": "Switch window",
+  "scForceQuit": "Force Quit",
+  "scQuitApp": "Quit app",
+  "scActivities": "Activities",
+  "scTerminal": "Terminal",
+  "keyPlayPause": "Play/Pause",
+  "keyNextTrack": "Next track",
+  "keyPrevTrack": "Prev track",
+  "keyMute": "Mute",
+  "keyVolUp": "Vol +",
+  "keyVolDown": "Vol −",
+  "noComputerPaired": "No computer paired yet",
+  "openDesktopPairQr": "Open Rabt Desktop on your computer, then pair with its QR code.",
+  "links": "Links",
+  "linksHint": "Wi-Fi and USB can be on at the same time.",
+  "useFor": "Use for",
+  "disconnectAll": "Disconnect all",
+  "connectedHost": "Connected · {host}",
+  "@connectedHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "offNeedsCable": "Off · needs a USB cable",
+  "notConnectedLower": "not connected",
+  "usingLinkFallback": "using {link} (fallback)",
+  "@usingLinkFallback": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "usingLink": "using {link}",
+  "@usingLink": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "connectingToComputer": "Connecting to your computer…",
+  "noComputerPairedDot": "No computer paired yet.",
+  "notConnectedDot": "Not connected.",
+  "appSettings": "App settings",
+  "appearance": "Appearance",
+  "general": "General",
+  "vibration": "Vibration feedback",
+  "vibrationHint": "Clicks, keys and buttons",
+  "keepScreenOn": "Keep screen on",
+  "keepScreenOnHint": "While the trackpad, keyboard, mic or camera is open",
+  "diagnostics": "Connection diagnostics",
+  "diagnosticsHint": "Measure the latency of each link",
+  "resetSettings": "Reset settings to defaults",
+  "resetSettingsHint": "Keeps your paired computers",
+  "resetTitle": "Reset all settings?",
+  "resetBody": "Speeds, theme, text size, language, camera and microphone options go back to their defaults. Paired computers stay paired.",
+  "reset": "Reset",
+  "about": "About",
+  "thisPhone": "This phone",
+  "phoneIdLine": "{name} · ID {id}",
+  "@phoneIdLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "licenses": "Open-source licenses",
+  "licensesHint": "Rabt is free software under the MIT license",
+  "licenseLegalese": "MIT License · Rabt contributors",
+  "textSize": "Text size",
+  "textSizeHint": "Titles, labels and body text scale together.",
+  "theme": "Theme",
+  "sectionSettings": "{section} settings",
+  "@sectionSettings": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "linksAndComputers": "Links and computers",
+  "allAppSettings": "All app settings",
+  "pointerSpeed": "Pointer speed",
+  "scrollSpeed": "Scroll speed",
+  "naturalScrolling": "Natural scrolling",
+  "naturalScrollingHint": "Content follows your fingers, like on a phone",
+  "tapToClick": "Tap to click",
+  "keyboardAutoOpen": "Open the phone keyboard automatically",
+  "keyboardAutoOpenHint": "Otherwise it opens when you tap the text box",
+  "vibrateOnKey": "Vibrate on key press",
+  "noiseSuppression": "Noise suppression",
+  "echoCancellation": "Echo cancellation",
+  "automaticVolume": "Automatic volume",
+  "hdHint": "Sharper; uses more battery and bandwidth",
+  "mirrorHint": "Flip left and right on the computer",
+  "connectedTo": "Connected to {name}",
+  "@connectedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabScan": "Scan",
+  "tabNearby": "Nearby",
+  "tabManual": "Manual",
+  "approveOnComputer": "Click \"Allow\" on your computer to finish pairing.",
+  "scanHint": "Open Rabt Desktop on your computer and point the camera at the QR code.",
+  "nearbySearching": "Looking for computers running Rabt on this network…\n\nNot showing up? Make sure both devices are on the same Wi-Fi, or use the QR code.",
+  "usbManualHint": "USB: connect the cable, then turn on USB tethering (Android: Settings → Network → Hotspot & tethering) or Personal Hotspot (iPhone). Then enter the code shown on the computer.",
+  "computerAddress": "Computer address",
+  "port": "Port",
+  "pairingCode": "Pairing code",
+  "pairingCodeHint": "6 digits shown in Rabt Desktop",
+  "tofuNote": "Without the QR code, the computer's identity is trusted on first use and remembered from then on. Pair on a network you trust.",
+  "pairWith": "Pair with {name}",
+  "@pairWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codeOnComputer": "Code shown on the computer",
+  "diagnosticsIntro": "Sends 200 small messages to the computer, 20 ms apart, and times each round trip. Input reaches the computer in about half this time.",
+  "test": "Test",
+  "tapTest": "Tap Test (takes about 5 s).",
+  "median": "Median (P50)",
+  "worst": "Worst",
+  "lost": "Lost",
+  "lostOf": "{lost} of {sent}",
+  "@lostOf": {
+    "placeholders": {
+      "lost": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Rabt
+Comment=Use your phone as a trackpad, keyboard, microphone and camera
+Exec=rabt-desktop
+Icon=rabt
+Terminal=false
+Categories=Utility;

@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in Rabt Desktop or Rabt Mobile doesn't work.
+labels: [bug]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app?
+      options: [Rabt Desktop, Rabt Mobile, Both]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Desktop and mobile versions (Settings → About in each app).
+      placeholder: Desktop 0.1.0, Mobile 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Phone and computer
+      placeholder: Pixel 7 (Android 15) + Windows 11 23H2
+    validations:
+      required: true
+  - type: dropdown
+    id: link
+    attributes:
+      label: Connection
+      multiple: true
+      options: [USB, Wi-Fi]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >
+        Desktop: the Activity page, or rabt.log in the settings folder (Settings → About).
+        Remove anything personal before pasting. Never paste pairing codes.
+      render: text

@@ -1,0 +1,135 @@
+# Rabt Desktop release. Triggered by pushing a tag like `desktop-v0.1.0`.
+# Builds Windows, macOS (Apple silicon + Intel) and Linux and publishes a
+# GitHub Release named "Rabt Desktop 0.1.0".
+name: Release Desktop
+
+on:
+  push:
+    tags: ["desktop-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - name: macos-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - name: macos-x64
+            os: macos-latest
+            target: x86_64-apple-darwin
+          - name: linux-x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+          key: ${{ matrix.target }}
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libxkbcommon-dev \
+            libx11-dev libxi-dev libxtst-dev libxdo-dev \
+            libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libsoup-3.0-dev
+
+      - name: Version
+        id: v
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/desktop-v* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/desktop-v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(grep -m1 '^version' desktop/Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        working-directory: desktop
+        # --workspace also builds rabt_vcam.dll (the Windows virtual camera).
+        run: cargo build --release --locked --workspace --target ${{ matrix.target }}
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          VERSION=${{ steps.v.outputs.version }}
+          BIN=desktop/target/${{ matrix.target }}/release/rabt-desktop
+          mkdir -p dist
+          case "${{ runner.os }}" in
+            Windows)
+              mkdir pkg && cp "$BIN.exe" LICENSE pkg/ && cp docs/installing.md pkg/README.md
+              cp "desktop/target/${{ matrix.target }}/release/rabt_vcam.dll" pkg/
+              7z a "dist/rabt-desktop-${{ matrix.name }}.zip" ./pkg/*
+              ;;
+            macOS)
+              APP=pkg/Rabt.app/Contents
+              mkdir -p "$APP/MacOS" "$APP/Resources"
+              cp "$BIN" "$APP/MacOS/rabt-desktop"
+              sed "s/__VERSION__/$VERSION/g" desktop/packaging/macos/Info.plist > "$APP/Info.plist"
+              cp desktop/packaging/macos/Rabt.icns "$APP/Resources/Rabt.icns"
+              cp LICENSE pkg/
+              # Ad-hoc signature so Gatekeeper treats it as one app (not notarized).
+              codesign --force --deep --sign - pkg/Rabt.app
+              (cd pkg && ditto -c -k --keepParent Rabt.app "../dist/rabt-desktop-${{ matrix.name }}.zip")
+              ;;
+            Linux)
+              mkdir pkg && cp "$BIN" LICENSE desktop/packaging/linux/rabt.desktop desktop/packaging/linux/rabt.png pkg/
+              cp docs/installing.md pkg/README.md
+              tar -C pkg -czf "dist/rabt-desktop-${{ matrix.name }}.tar.gz" .
+              ;;
+          esac
+          (cd dist && for f in *; do shasum -a 256 "$f" > "$f.sha256"; done)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rabt-desktop-${{ matrix.name }}
+          path: dist/*
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            CHANGELOG.md
+            tools/package_release.py
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums and notes
+        run: |
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          VERSION="${GITHUB_REF_NAME#desktop-v}"
+          cat > notes.md <<'NOTES'
+          **Rabt Desktop** for Windows, macOS and Linux.
+          Works with Rabt Mobile (protocol v1). Install guide: docs/installing.md
+
+          NOTES
+          python3 -c "import sys; sys.path.insert(0, 'tools'); import package_release as p; print(p.release_notes('Desktop', sys.argv[1]))" "$VERSION" >> notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Rabt Desktop ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          files: dist/*
+          body_path: notes.md

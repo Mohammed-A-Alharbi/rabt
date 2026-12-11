@@ -1,0 +1,75 @@
+[package]
+name = "rabt-desktop"
+version = "0.1.0"
+edition = "2024"
+description = "Rabt desktop companion: use your phone as a trackpad, keyboard, microphone and camera"
+license = "MIT"
+
+[dependencies]
+anyhow = "1.0.105"
+cpal = "0.18.2"
+directories = "6.0.0"
+enigo = "0.6.1"
+futures-util = "0.3.34"
+hex = "0.4.3"
+hostname = "0.4.2"
+if-addrs = "0.16.0"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+parking_lot = "0.13.0"
+qrcode = "0.15.0"
+rand = "0.10.5"
+rcgen = { version = "0.14.12", default-features = false, features = ["ring", "pem", "crypto"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+sys-locale = "0.3"
+tauri = { version = "2", features = [] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
+tokio-tungstenite = "0.30.0"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[features]
+# The page is built into the executable (no dev server). Keep it on.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Devices_Properties",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_MediaFoundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_Services",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Kernel",
+    "Win32_System_SystemInformation",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+] }
+
+[workspace]
+members = [".", "vcam-win"]
