@@ -42,12 +42,22 @@ sudo ufw allow from 192.168.0.0/16 to any port 47800 proto tcp
 sudo ufw allow from 192.168.0.0/16 to any port 47801 proto udp
 ```
 
-### Start at login (optional)
+### Start at login and the tray icon
 
-- **Windows:** press Win+R, run `shell:startup`, put a shortcut to `rabt-desktop.exe` there.
-- **macOS:** System Settings → General → Login Items → add Rabt.
-- **Linux:** add `rabt-desktop` to your desktop's autostart, or a systemd user service running
-  `rabt-desktop --headless`.
+Rabt starts when you sign in (Settings → **Start Rabt when I sign in**, on by default). Once
+a phone has been paired, Rabt starts hidden as an icon in the system tray, or the menu bar on
+macOS, whether it started at sign-in or you launched it yourself; the first run opens the
+window so you can pair.
+Click the icon, or choose **Open Rabt** from its menu, to show the window. Closing the window
+hides it to the tray again, so phones stay connected; **Quit Rabt** in the tray menu ends it.
+Starting Rabt a second time just brings the running copy forward. Turn off **Start hidden in
+the tray** to always open the window instead.
+
+On Linux the tray icon needs the AppIndicator library (`libayatana-appindicator3-1` on
+Debian/Ubuntu, `libayatana-appindicator-gtk3` on Fedora) and, on GNOME, the *AppIndicator and
+KStatusNotifierItem Support* extension. Without the library Rabt opens minimized instead, and
+closing the window quits it. For a machine with no desktop, run `rabt-desktop --headless` as a
+systemd user service.
 
 ## Rabt Mobile
 

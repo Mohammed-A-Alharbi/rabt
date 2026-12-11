@@ -387,8 +387,9 @@ function settingsPage() {
   return `<h1 style="margin-bottom:12px">${esc(t("Settings"))}</h1>
     <div class="card"><h2>${esc(t("General"))}</h2>
       ${check("autostart", c.autostart, t("Start Rabt when I sign in"))}
-      ${check("start_minimized", c.start_minimized, t("Start minimized"), !c.autostart)}
-      <div class="small muted">${esc(t("Phones reconnect by themselves as soon as Rabt is running."))}</div></div>
+      ${check("start_minimized", c.start_minimized, t(S.os === "macos" ? "Start hidden in the menu bar" : "Start hidden in the tray"))}
+      <div class="small muted">${esc(t("Phones reconnect by themselves as soon as Rabt is running."))}</div>
+      <div class="small muted">${esc(t(S.os === "macos" ? "Closing the window keeps Rabt running in the menu bar, so phones stay connected." : "Closing the window keeps Rabt running in the tray, so phones stay connected."))}</div></div>
     ${signin}
     <div class="card"><h2>${esc(t("Appearance"))}</h2>
       <div class="small muted label-row">${esc(t("Theme"))}</div>

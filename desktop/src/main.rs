@@ -152,42 +152,52 @@ fn main() -> Result<()> {
     if let Err(e) = autostart::apply(cfg.autostart) {
         tracing::warn!("autostart: {e:#}");
     }
-    let start_minimized = args.autostart && cfg.start_minimized;
+    // Stay in the tray (menu bar on macOS) until asked, whether started at
+    // sign-in or by hand. Until a phone has been paired the window opens, so
+    // a first run shows the pairing code instead of nothing.
+    let paired = !config::load_trusted(&dir).is_empty();
+    let start_hidden = cfg.start_minimized && (args.autostart || paired);
     let input = input::spawn();
     let audio = audio::spawn(cfg.audio_output.clone());
     audio.set_gain(cfg.mic_gain);
-    vmic::start_tidy();
     i18n::set_arabic(i18n::resolve(&cfg.language));
     let shared = Shared::new(dir, cfg, identity.fingerprint.clone(), input, audio);
 
     // Network runs on its own runtime thread; the window owns the main
-    // thread (required on macOS).
-    let net_shared = shared.clone();
-    std::thread::Builder::new()
-        .name("rabt-net".into())
-        .spawn(move || {
-            let rt = tokio::runtime::Builder::new_multi_thread()
-                .worker_threads(2)
-                .enable_all()
-                .build()
-                .expect("tokio runtime");
-            rt.block_on(async move {
-                tokio::spawn(discovery::run(net_shared.clone()));
-                if let Err(e) = server::run(net_shared.clone(), identity).await {
-                    net_shared.log(format!("Server stopped: {e:#}"));
-                    tracing::error!("server error: {e:#}");
-                }
-            });
-        })?;
-    usb::spawn(shared.clone());
-    vcam::spawn(shared.clone());
-    video::spawn(shared.clone());
+    // thread (required on macOS). In window mode this only runs once the
+    // single-instance check has passed, so a second launch does nothing but
+    // bring the first one forward.
+    let start_workers = move |shared: state::SharedRef| {
+        vmic::start_tidy();
+        let net_shared = shared.clone();
+        std::thread::Builder::new()
+            .name("rabt-net".into())
+            .spawn(move || {
+                let rt = tokio::runtime::Builder::new_multi_thread()
+                    .worker_threads(2)
+                    .enable_all()
+                    .build()
+                    .expect("tokio runtime");
+                rt.block_on(async move {
+                    tokio::spawn(discovery::run(net_shared.clone()));
+                    if let Err(e) = server::run(net_shared.clone(), identity).await {
+                        net_shared.log(format!("Server stopped: {e:#}"));
+                        tracing::error!("server error: {e:#}");
+                    }
+                });
+            })
+            .expect("spawn network thread");
+        usb::spawn(shared.clone());
+        vcam::spawn(shared.clone());
+        video::spawn(shared);
+    };
 
     if args.headless {
+        start_workers(shared.clone());
         run_headless(shared);
     }
 
-    bridge::run(shared, start_minimized)
+    bridge::run(shared, start_hidden, start_workers)
 }
 
 fn run_headless(shared: state::SharedRef) -> ! {

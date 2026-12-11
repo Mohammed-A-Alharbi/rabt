@@ -10,7 +10,15 @@ and **Mobile** (`mobile-vX.Y.Z` tags). Format follows
 
 ## [Unreleased]
 
-## [Desktop 0.1.0] - unreleased
+## [Desktop 0.1.1] - 2026-12-12
+
+### Added
+- Tray icon (menu bar on macOS). Once a phone is paired, Rabt starts hidden in the tray,
+  at sign-in or when launched by hand; click the icon or choose **Open Rabt** to open the
+  window. Closing the window hides it there and phones stay connected; **Quit Rabt** in the
+  tray menu ends it. Launching Rabt again brings the running copy forward.
+
+## [Desktop 0.1.0] - 2026-12-11
 
 ### Added
 - Microphone volume boost (100–400 %), saved between runs.

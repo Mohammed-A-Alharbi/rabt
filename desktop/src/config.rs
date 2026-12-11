@@ -71,7 +71,7 @@ pub struct Config {
     pub discovery: bool,
     /// Start Rabt when the user signs in.
     pub autostart: bool,
-    /// Open minimized when started at sign-in.
+    /// Start hidden in the tray (once a phone has been paired, or at sign-in).
     pub start_minimized: bool,
     /// `system`, `light` or `dark`.
     pub theme: String,

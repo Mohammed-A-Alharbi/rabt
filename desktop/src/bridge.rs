@@ -391,7 +391,7 @@ struct ConfigPatch {
 }
 
 #[tauri::command]
-fn set_config(shared: Shared<'_>, patch: ConfigPatch) {
+fn set_config(app: tauri::AppHandle, shared: Shared<'_>, patch: ConfigPatch) {
     let mut inner = shared.inner.lock();
     let cfg = &mut inner.config;
     let before_autostart = cfg.autostart;
@@ -407,6 +407,9 @@ fn set_config(shared: Shared<'_>, patch: ConfigPatch) {
     {
         i18n::set_arabic(i18n::resolve(&v));
         cfg.language = v;
+        if let Some(menu) = app.try_state::<TrayMenu>() {
+            menu.retranslate();
+        }
     }
     if let Some(v) = patch.autostart {
         cfg.autostart = v;
@@ -546,10 +549,37 @@ fn perf_reset() {
 static DIRTY: AtomicBool = AtomicBool::new(true);
 static SHOWN_APPROVAL: AtomicU64 = AtomicU64::new(0);
 
-pub fn run(shared: SharedRef, start_minimized: bool) -> anyhow::Result<()> {
+/// Set once the tray icon exists. Without one (a Linux desktop with no
+/// AppIndicator support) closing the window quits and a sign-in start
+/// opens minimized, so Rabt is never running with no way back to it.
+static HAS_TRAY: AtomicBool = AtomicBool::new(false);
+
+/// The tray menu entries, kept so their text can follow the language setting.
+struct TrayMenu {
+    open: tauri::menu::MenuItem<tauri::Wry>,
+    quit: tauri::menu::MenuItem<tauri::Wry>,
+}
+
+impl TrayMenu {
+    fn retranslate(&self) {
+        let _ = self.open.set_text(tmsg("Open Rabt"));
+        let _ = self.quit.set_text(tmsg("Quit Rabt"));
+    }
+}
+
+pub fn run(
+    shared: SharedRef,
+    start_hidden: bool,
+    start_workers: impl FnOnce(SharedRef) + Send + 'static,
+) -> anyhow::Result<()> {
     shared.set_repaint(|| DIRTY.store(true, Ordering::Relaxed));
     let camera_shared = shared.clone();
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
+        // First, so a second launch exits before it starts anything and the
+        // running copy shows its window instead.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_main(app);
+        }))
         .manage(shared.clone())
         .register_uri_scheme_protocol("rabt", move |_ctx, request| {
             camera_response(&camera_shared, request.uri().path())
@@ -580,6 +610,15 @@ pub fn run(shared: SharedRef, start_minimized: bool) -> anyhow::Result<()> {
             perf_reset,
         ])
         .setup(move |app| {
+            start_workers(shared.clone());
+            match build_tray(app.handle()) {
+                Ok(menu) => {
+                    app.manage(menu);
+                    HAS_TRAY.store(true, Ordering::Relaxed);
+                }
+                Err(e) => tracing::warn!("no tray icon: {e}"),
+            }
+            let hidden = start_hidden && HAS_TRAY.load(Ordering::Relaxed);
             let window = tauri::WebviewWindowBuilder::new(
                 app,
                 "main",
@@ -588,15 +627,101 @@ pub fn run(shared: SharedRef, start_minimized: bool) -> anyhow::Result<()> {
             .title("Rabt")
             .inner_size(1040.0, 720.0)
             .min_inner_size(760.0, 520.0)
+            .visible(!hidden)
             .build()?;
-            if start_minimized {
+            if hidden {
+                #[cfg(target_os = "macos")]
+                let _ = app
+                    .handle()
+                    .set_activation_policy(tauri::ActivationPolicy::Accessory);
+            } else if start_hidden {
                 let _ = window.minimize();
             }
             spawn_notifier(app.handle().clone(), shared.clone());
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .map_err(|e| anyhow::anyhow!("{e}"))
+        .on_window_event(|window, event| {
+            // Closing the window keeps Rabt running in the tray, so phones
+            // stay connected. "Quit Rabt" in the tray menu ends it.
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event
+                && HAS_TRAY.load(Ordering::Relaxed)
+            {
+                api.prevent_close();
+                hide_main(window.app_handle());
+            }
+        })
+        .build(tauri::generate_context!())
+        .map_err(|e| anyhow::anyhow!("{e}"))?;
+    app.run(|_app, _event| {
+        // Clicking the Dock icon of a hidden Rabt brings the window back.
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = _event {
+            show_main(_app);
+        }
+    });
+    Ok(())
+}
+
+/// The tray (menu bar on macOS) icon: click to open, menu to open or quit.
+fn build_tray(app: &tauri::AppHandle) -> Result<TrayMenu, String> {
+    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+    use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+
+    let open = MenuItem::with_id(app, "open", tmsg("Open Rabt"), true, None::<&str>)
+        .map_err(|e| e.to_string())?;
+    let quit = MenuItem::with_id(app, "quit", tmsg("Quit Rabt"), true, None::<&str>)
+        .map_err(|e| e.to_string())?;
+    let sep = PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?;
+    let menu = Menu::with_items(app, &[&open, &sep, &quit]).map_err(|e| e.to_string())?;
+    let mut builder = TrayIconBuilder::with_id("rabt")
+        .tooltip("Rabt")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "open" => show_main(app),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    // On Linux the tray needs the AppIndicator library, which panics when it
+    // is missing; treat that like any other failure and keep a normal window.
+    let app = app.clone();
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || builder.build(&app)))
+        .map_err(|_| "tray library unavailable".to_string())?
+        .map_err(|e| e.to_string())?;
+    Ok(TrayMenu { open, quit })
+}
+
+/// Brings the window back from the tray, the taskbar or behind other windows.
+fn show_main(app: &tauri::AppHandle) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+}
+
+/// Hides the window to the tray (and, on macOS, the Dock icon with it).
+fn hide_main(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.hide();
+    }
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 }
 
 /// Tells the page when something changed, and brings the window forward
@@ -615,9 +740,7 @@ fn spawn_notifier(app: tauri::AppHandle, shared: SharedRef) {
                     && SHOWN_APPROVAL.swap(id, Ordering::Relaxed) != id
                     && let Some(w) = app.get_webview_window("main")
                 {
-                    let _ = w.unminimize();
-                    let _ = w.show();
-                    let _ = w.set_focus();
+                    show_main(&app);
                     let _ = w.request_user_attention(Some(tauri::UserAttentionType::Critical));
                 }
             }

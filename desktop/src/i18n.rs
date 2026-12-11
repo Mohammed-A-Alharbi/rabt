@@ -261,7 +261,22 @@ static AR: &[(&str, &str)] = &[
     // Settings
     ("General", "عام"),
     ("Start Rabt when I sign in", "تشغيل Rabt عند تسجيل الدخول"),
-    ("Start minimized", "التشغيل مصغّرًا"),
+    ("Start hidden in the tray", "التشغيل مخفيًا في علبة النظام"),
+    (
+        "Start hidden in the menu bar",
+        "التشغيل مخفيًا في شريط القوائم",
+    ),
+    (
+        "Closing the window keeps Rabt running in the tray, so phones stay connected.",
+        "إغلاق النافذة يُبقي Rabt يعمل في علبة النظام، فتبقى الهواتف متصلة.",
+    ),
+    (
+        "Closing the window keeps Rabt running in the menu bar, so phones stay connected.",
+        "إغلاق النافذة يُبقي Rabt يعمل في شريط القوائم، فتبقى الهواتف متصلة.",
+    ),
+    // Tray menu
+    ("Open Rabt", "فتح Rabt"),
+    ("Quit Rabt", "إنهاء Rabt"),
     (
         "Phones reconnect by themselves as soon as Rabt is running.",
         "تعيد الهواتف الاتصال تلقائيًا بمجرد تشغيل Rabt.",

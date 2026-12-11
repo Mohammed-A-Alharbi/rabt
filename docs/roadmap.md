@@ -8,7 +8,6 @@ Rabt stays small on purpose: each item is optional and should not bloat the core
   writer (Linux). Windows 11 already has it built in.
 - **Hardware video encoding** on the phone (H.264 via platform encoders) for higher frame rates.
 - **iOS USB transport** through `usbmuxd` (desktop connects to the phone over the cable).
-- **Tray / menu-bar icon** (Tauri has this built in) with start-minimized and start-at-login options.
 - **Wayland input** through libei / the RemoteDesktop portal.
 - **Signed builds**: Windows Authenticode, macOS notarization, store releases.
 - **Background microphone** on Android (foreground service).

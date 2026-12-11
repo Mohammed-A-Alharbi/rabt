@@ -1,6 +1,6 @@
 [package]
 name = "rabt-desktop"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Rabt desktop companion: use your phone as a trackpad, keyboard, microphone and camera"
 license = "MIT"
@@ -24,7 +24,8 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.3"
 sys-locale = "0.3"
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util"] }
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
 tokio-tungstenite = "0.30.0"
