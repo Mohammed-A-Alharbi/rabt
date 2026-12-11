@@ -59,6 +59,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed -l 100 lib test
+      # The generated lib/l10n/app_localizations*.dart files are left out.
+      - run: dart format --output=none --set-exit-if-changed -l 100 $(find lib test -name '*.dart' ! -name 'app_localizations*.dart')
       - run: flutter analyze
       - run: flutter test

@@ -344,11 +344,6 @@ pub fn rename_endpoints() -> anyhow::Result<()> {
     Ok(())
 }
 
-#[cfg(not(windows))]
-pub fn rename_endpoints() -> anyhow::Result<()> {
-    Ok(())
-}
-
 /// Elevated: run the VB-CABLE installer silently.
 #[cfg(windows)]
 pub fn install_vbcable(installer: &str) -> anyhow::Result<()> {

@@ -46,6 +46,7 @@ mod other {
 pub use other::*;
 
 /// Name shown in video apps, e.g. "Rabt – Pixel 7 (USB)".
+#[cfg(windows)]
 pub fn camera_name(shared: &SharedRef) -> String {
     let inner = shared.inner.lock();
     let pick = inner
@@ -58,6 +59,13 @@ pub fn camera_name(shared: &SharedRef) -> String {
         None => "Rabt Camera".into(),
     }
 }
+
+// Layout shared with the camera plugin DLL. The path is relative to this file, so it
+// also resolves on Linux/macOS (where `rustfmt --check` still reads it).
+#[cfg(windows)]
+#[path = "../vcam-win/src/shared.rs"]
+#[allow(dead_code)]
+mod shared;
 
 #[cfg(windows)]
 mod win {
@@ -75,9 +83,7 @@ mod win {
     use windows::Win32::System::Registry::*;
     use windows::core::{GUID, HRESULT, Interface, PCWSTR, s};
 
-    #[path = "../../../vcam-win/src/shared.rs"]
-    #[allow(dead_code)]
-    mod shared;
+    use super::shared;
 
     fn w(s: &str) -> Vec<u16> {
         s.encode_utf16().chain(std::iter::once(0)).collect()
