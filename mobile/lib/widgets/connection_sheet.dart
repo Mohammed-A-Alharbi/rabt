@@ -1,10 +1,25 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../core/connection.dart';
 import '../features/pair/pair_screen.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
+import 'computer_picker.dart';
+
+/// Opens Android's USB tethering settings (the cable network Rabt uses for
+/// its USB link). Falls back to the network settings on phones that hide
+/// that page.
+Future<void> openUsbTethering() async {
+  if (!Platform.isAndroid) return;
+  try {
+    await const MethodChannel('rabt/system').invokeMethod<void>('usbTethering');
+  } catch (_) {}
+}
 
 /// Opens the connection panel. With [feature], it also lets the user pick
 /// which link that feature uses; without it, it shows the routes of all
@@ -66,6 +81,12 @@ class ConnectionSheet extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (conn.computers.length > 1)
+                        TextButton.icon(
+                          onPressed: () => chooseComputer(context),
+                          icon: const Icon(Icons.swap_horiz),
+                          label: Text(t.changeComputer),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -75,6 +96,15 @@ class ConnectionSheet extends StatelessWidget {
                   const SizedBox(height: 8),
                   _LinkTile(transport: Transport.wifi),
                   if (RabtConnection.usbSupported) _LinkTile(transport: Transport.usb),
+                  if (Platform.isAndroid && conn.usb.wanted && !conn.usb.isConnected)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: openUsbTethering,
+                        icon: const Icon(Icons.settings_ethernet),
+                        label: Text(t.openUsbTethering),
+                      ),
+                    ),
                   const SizedBox(height: 16),
                   Text(t.useFor, style: const TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 8),

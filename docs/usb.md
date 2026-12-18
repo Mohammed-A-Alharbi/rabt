@@ -41,6 +41,7 @@ iPads without cellular don't offer Personal Hotspot; use Wi-Fi.
 ## For developers: adb (Android)
 
 If Android platform-tools are installed, Rabt Desktop also runs `adb reverse` so that
-`127.0.0.1:47800` on the phone reaches the computer through the cable. This needs USB debugging
+`127.0.0.1:47800` on the phone reaches the computer through the cable. Rabt finds adb on `PATH`,
+in `ANDROID_HOME`, or in Android Studio's default SDK folder. This needs USB debugging
 on the phone. It's optional, and you can turn it off in Rabt Desktop
 (*Settings → Android USB debugging (adb)*).

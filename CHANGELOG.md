@@ -10,6 +10,35 @@ and **Mobile** (`mobile-vX.Y.Z` tags). Format follows
 
 ## [Unreleased]
 
+## [Mobile 0.2.0] - 2026-12-18
+
+### Added
+- With more than one paired computer, opening the trackpad, keyboard, mic or camera first
+  asks which computer to use, showing which one is connected and which are nearby. The
+  connection panel has a **Change** button for the same.
+- Switching to a computer also opens the USB link when the cable network is up.
+- When USB doesn't connect, a shortcut opens Android's USB tethering settings.
+- USB prefers USB tethering and falls back to adb (USB debugging). USB turns on by itself when
+  a cable route appears; Wi-Fi is always on as the backup link.
+- The phone checks which computer is at the other end of the cable. When it goes to another
+  paired computer, USB stops retrying, says which computer it is, and offers to switch to it.
+- Camera frame rate setting: 15, 24 or 30 fps.
+- Camera and microphone never build up delay: the phone keeps at most two video frames (or
+  150 ms of audio) unconfirmed by the computer and skips the rest, so a slow moment drops
+  frames instead of lagging behind.
+
+## [Desktop 0.1.2] - 2026-12-18
+
+### Fixed
+- The adb USB link now finds adb where Android Studio installs it
+  (`%LOCALAPPDATA%\Android\Sdk`, `~/Library/Android/sdk`, `~/Android/Sdk`), not only on
+  `PATH` or `ANDROID_HOME`.
+- The camera preview no longer flashes black or shows a broken image between frames.
+- Confirms each camera frame and audio chunk it receives, so the phone can drop late ones.
+- Virtual camera: a start that fails for a moment is retried instead of asking for setup again,
+  setup no longer fails when the previous camera DLL is in use, and a failed setup shows the
+  real reason.
+
 ## [Desktop 0.1.1] - 2026-12-12
 
 ### Added

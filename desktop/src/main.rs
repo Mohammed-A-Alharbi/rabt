@@ -125,6 +125,11 @@ fn main() -> Result<()> {
                 .and_then(|()| secure_input::elevated_setup(&raw[1..]));
             if let Err(e) = r {
                 tracing::error!("setup failed: {e:#}");
+                // The app that asked waits for this process; it reads the
+                // reason from here (an exit code alone says nothing).
+                if let Ok(dir) = config::config_dir() {
+                    let _ = std::fs::write(dir.join("setup-error.txt"), format!("{e:#}"));
+                }
                 std::process::exit(1);
             }
             return Ok(());

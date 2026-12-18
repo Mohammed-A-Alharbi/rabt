@@ -336,7 +336,7 @@ function cameraCard() {
     <div class="row">${icon("camera")}<h2>${esc(t("Camera"))}</h2>
       <span class="end row">${c.active ? pill(t("LIVE"), "live") + pill(tf("{} fps", c.fps), "ok ltr") : pill(t("OFF"))}</span></div>
     <div class="preview" style="aspect-ratio:${aspect};width:${width}">
-      <img id="cam" alt="" data-keep="cam" style="${hasFrame ? "" : "display:none"}">${placeholder}</div>
+      <canvas id="cam" data-keep="cam" style="${hasFrame ? "" : "display:none"}"></canvas>${placeholder}</div>
     ${hasFrame ? `<div class="small muted">${esc(tf("{} × {} · {} frames/s", c.width, c.height, c.fps))}</div>` : ""}
     <div class="row wrap" style="margin-top:10px">${test}</div>${results}
     <div class="sep"></div>
@@ -505,6 +505,8 @@ function morphElement(a, b) {
     if (a.getAttribute(name) !== value) a.setAttribute(name, value);
   }
   for (const { name } of Array.from(a.attributes)) {
+    // A canvas's size is set by code; removing it would clear the picture.
+    if (a.tagName === "CANVAS" && (name === "width" || name === "height")) continue;
     if (!b.hasAttribute(name)) a.removeAttribute(name);
   }
   if (a.tagName === "INPUT") {
@@ -567,13 +569,20 @@ function startMediaLoops() {
         lastVisible = now;
         invoke("preview_visible");
       }
-      const img = document.getElementById("cam");
-      if (img && !camLoading && S.camera.seq !== lastSeq) {
+      const canvas = document.getElementById("cam");
+      if (canvas && !camLoading && S.camera.seq !== lastSeq) {
         camLoading = true;
         const seq = S.camera.seq;
         const next = new Image();
+        // Drawn only once fully decoded: the previous frame stays on screen
+        // until then, so the preview never flashes blank or shows a broken
+        // image (an <img> whose src changes goes empty while it reloads).
         next.onload = () => {
-          img.src = next.src;
+          if (canvas.width !== next.naturalWidth || canvas.height !== next.naturalHeight) {
+            canvas.width = next.naturalWidth;
+            canvas.height = next.naturalHeight;
+          }
+          canvas.getContext("2d").drawImage(next, 0, 0);
           lastSeq = seq;
           camLoading = false;
         };

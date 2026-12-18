@@ -268,6 +268,22 @@ class _CameraTiles extends StatelessWidget {
           value: cam.hd,
           onChanged: cam.setHd,
         ),
+        ListTile(title: Text(t.frameRate), subtitle: Text(t.frameRateHint)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: [
+                for (final f in const [15, 24, 30])
+                  ButtonSegment(value: f, label: Text(t.fpsValue(f))),
+              ],
+              selected: {cam.targetFps},
+              onSelectionChanged: (v) => cam.setFps(v.first),
+            ),
+          ),
+        ),
         SwitchListTile(
           title: Text(t.mirror),
           subtitle: Text(t.mirrorHint),

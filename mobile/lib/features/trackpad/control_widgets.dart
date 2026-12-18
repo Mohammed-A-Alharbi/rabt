@@ -51,7 +51,9 @@ class ConnectionTitle extends StatelessWidget {
         final status = t != null
             ? '${conn.current?.name ?? ''} · ${t.label}${rtt != null ? ' · $rtt ms' : ''}'
             : conn.state == LinkState.connecting
-            ? context.l10n.connecting
+            ? (conn.current != null
+                  ? context.l10n.lookingFor(conn.current!.name)
+                  : context.l10n.connecting)
             : context.l10n.notConnectedTapToConnect;
         return InkWell(
           borderRadius: BorderRadius.circular(8),

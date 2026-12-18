@@ -244,5 +244,20 @@
   "median": "الوسيط (P50)",
   "worst": "الأسوأ",
   "lost": "المفقود",
-  "lostOf": "{lost} من {sent}"
+  "lostOf": "{lost} من {sent}",
+  "chooseComputerTitle": "أي كمبيوتر؟",
+  "chooseComputerHint": "اختر الكمبيوتر الذي تريد استخدامه الآن. يُستخدم USB عند توصيل الكابل.",
+  "computerNearby": "قريب",
+  "computerNotSeen": "غير ظاهر بالقرب",
+  "pairAnotherComputer": "إقران كمبيوتر آخر",
+  "changeComputer": "تغيير",
+  "usbTetheringOff": "لم يتصل USB. فعّل مشاركة الإنترنت عبر USB (أو تصحيح أخطاء USB) والكابل موصول.",
+  "openSettings": "فتح الإعدادات",
+  "openUsbTethering": "فتح إعدادات مشاركة الإنترنت عبر USB",
+  "frameRate": "معدل الإطارات",
+  "frameRateHint": "خفّضه إذا كان الفيديو يومض أو يتقطع. 24 يشبه الأفلام ويستهلك أقل من الاتصال.",
+  "fpsValue": "{fps} إطار/ث",
+  "usbOtherComputer": "كابل USB موصول بـ {name}. اختر {name} لاستخدام USB، أو تابع عبر Wi-Fi هنا.",
+  "anotherComputer": "كمبيوتر آخر",
+  "switchComputer": "تبديل"
 }

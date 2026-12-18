@@ -43,8 +43,6 @@ class CameraService extends ChangeNotifier {
 
   final Settings settings;
 
-  static const _targetFps = 30;
-
   /// Frames being encoded at once (pipelining keeps 30 fps steady).
   static const _maxInFlight = 2;
 
@@ -64,6 +62,7 @@ class CameraService extends ChangeNotifier {
   // Remembered between sessions.
   bool get hd => settings.cameraHd;
   bool get mirror => settings.cameraMirror;
+  int get targetFps => settings.cameraFps;
   bool get landscape => settings.cameraLandscape;
   int get extraRotation => settings.cameraRotation;
 
@@ -145,6 +144,7 @@ class CameraService extends ChangeNotifier {
       rotation: extraRotation % 360,
       mirror: mirror,
       quality: hd ? 78 : 72,
+      fps: targetFps,
       aspect: aspect,
       hidden: hidden,
       sending: _transport != null,
@@ -153,8 +153,9 @@ class CameraService extends ChangeNotifier {
 
   void _onNativeFrame(Uint8List jpeg) {
     if (!active || _transport == null) return;
-    connection.sendMedia(MediaKind.videoJpeg, jpeg, feature: Feature.camera);
-    _framesThisSecond++;
+    if (connection.sendMedia(MediaKind.videoJpeg, jpeg, feature: Feature.camera)) {
+      _framesThisSecond++;
+    }
   }
 
   Future<void> stop() async {
@@ -240,6 +241,13 @@ class CameraService extends ChangeNotifier {
     if (active) await _reopen();
   }
 
+  /// Takes effect at once, without reopening the camera.
+  void setFps(int v) {
+    settings.cameraFps = v;
+    _configureNative();
+    notifyListeners();
+  }
+
   void setMirror(bool v) {
     settings.cameraMirror = v;
     _configureNative();
@@ -317,7 +325,7 @@ class CameraService extends ChangeNotifier {
     if (_inFlight >= _maxInFlight || _transport == null) return;
     final now = DateTime.now();
     // Small tolerance so a 30 fps camera isn't throttled to 15 by jitter.
-    if (now.difference(_lastSent).inMilliseconds < 1000 ~/ _targetFps - 4) return;
+    if (now.difference(_lastSent).inMilliseconds < 1000 ~/ targetFps - 4) return;
     _lastSent = now;
 
     final cam = _cameras[_camIndex];

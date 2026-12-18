@@ -131,6 +131,11 @@ class Settings extends ChangeNotifier {
   bool get cameraHd => _prefs.getBool('camera_hd') ?? true;
   set cameraHd(bool v) => _set(() => _prefs.setBool('camera_hd', v));
 
+  /// Frames per second sent to the computer: 15, 24 or 30. Fewer frames
+  /// keep video smooth on a slow link or a busy phone.
+  int get cameraFps => _prefs.getInt('camera_fps') ?? 30;
+  set cameraFps(int v) => _set(() => _prefs.setInt('camera_fps', v));
+
   bool get cameraMirror => _prefs.getBool('camera_mirror') ?? false;
   set cameraMirror(bool v) => _set(() => _prefs.setBool('camera_mirror', v));
 
@@ -166,6 +171,7 @@ class Settings extends ChangeNotifier {
       'camera_rotation',
       'camera_hd',
       'camera_mirror',
+      'camera_fps',
       'mic_noise',
       'mic_echo',
       'mic_gain',

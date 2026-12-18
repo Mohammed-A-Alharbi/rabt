@@ -140,6 +140,14 @@ pub enum ServerMsg {
         ok: bool,
         sink: Option<String>,
     },
+    /// Media frames of kind `k` received so far on this connection. The
+    /// phone keeps only a few frames unconfirmed and skips the rest, so a
+    /// slow moment drops frames instead of building up delay.
+    #[serde(rename = "mack")]
+    MediaAck {
+        k: u8,
+        n: u64,
+    },
 }
 
 #[repr(u8)]

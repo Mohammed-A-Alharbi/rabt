@@ -389,6 +389,8 @@ async fn session_loop<S>(
 where
     S: futures_util::Stream<Item = Result<Message, tokio_tungstenite::tungstenite::Error>> + Unpin,
 {
+    // Media frames received on this connection, by MediaKind.
+    let mut media_received = [0u64; 3];
     loop {
         let msg = tokio::select! {
             _ = kick.notified() => {
@@ -418,7 +420,15 @@ where
                 let Some((&tag, payload)) = b.split_first() else {
                     continue;
                 };
-                match MediaKind::from_byte(tag) {
+                let kind = MediaKind::from_byte(tag);
+                if let Some(k) = kind {
+                    // A running total, so a confirmation lost to a full
+                    // queue is made up by the next one.
+                    let n = &mut media_received[k as usize];
+                    *n += 1;
+                    let _ = out.try_send(ServerMsg::MediaAck { k: k as u8, n: *n });
+                }
+                match kind {
                     Some(MediaKind::AudioPcm16) => shared.audio.push(payload),
                     Some(MediaKind::VideoJpeg) => {
                         // Decoding happens on the video thread so it never

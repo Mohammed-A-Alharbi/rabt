@@ -14,11 +14,22 @@ fn adb_path() -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = std::env::var_os("PATH")
         .map(|p| std::env::split_paths(&p).map(|d| d.join(exe)).collect())
         .unwrap_or_default();
-    for var in ["ANDROID_HOME", "ANDROID_SDK_ROOT"] {
-        if let Some(home) = std::env::var_os(var) {
-            candidates.push(PathBuf::from(home).join("platform-tools").join(exe));
-        }
+    let mut sdks: Vec<PathBuf> = ["ANDROID_HOME", "ANDROID_SDK_ROOT"]
+        .into_iter()
+        .filter_map(std::env::var_os)
+        .map(PathBuf::from)
+        .collect();
+    // Where Android Studio installs the SDK. It doesn't add platform-tools
+    // to PATH, so without these adb is "not installed" for most people.
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        sdks.push(PathBuf::from(local).join("Android").join("Sdk"));
     }
+    if let Some(home) = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")) {
+        let home = PathBuf::from(home);
+        sdks.push(home.join("Library").join("Android").join("sdk")); // macOS
+        sdks.push(home.join("Android").join("Sdk")); // Linux
+    }
+    candidates.extend(sdks.into_iter().map(|s| s.join("platform-tools").join(exe)));
     candidates.into_iter().find(|p| p.is_file())
 }
 

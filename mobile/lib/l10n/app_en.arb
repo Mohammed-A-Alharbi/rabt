@@ -411,5 +411,34 @@
         "type": "int"
       }
     }
-  }
+  },
+  "chooseComputerTitle": "Which computer?",
+  "chooseComputerHint": "Pick the computer to use now. USB is used when the cable is in.",
+  "computerNearby": "Nearby",
+  "computerNotSeen": "Not seen nearby",
+  "pairAnotherComputer": "Pair another computer",
+  "changeComputer": "Change",
+  "usbTetheringOff": "USB didn't connect. Turn on USB tethering (or USB debugging) with the cable in.",
+  "openSettings": "Open settings",
+  "openUsbTethering": "Open USB tethering settings",
+  "frameRate": "Frame rate",
+  "frameRateHint": "Lower it if the video flickers or stutters. 24 looks like film and uses less of the link.",
+  "fpsValue": "{fps} fps",
+  "@fpsValue": {
+    "placeholders": {
+      "fps": {
+        "type": "int"
+      }
+    }
+  },
+  "usbOtherComputer": "The USB cable goes to {name}. Choose {name} to use USB, or keep using Wi-Fi here.",
+  "@usbOtherComputer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anotherComputer": "another computer",
+  "switchComputer": "Switch"
 }

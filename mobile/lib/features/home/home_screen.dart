@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
@@ -5,6 +7,8 @@ import '../../core/connection.dart';
 import '../../core/storage.dart';
 import '../../l10n/l10n.dart';
 import '../../services.dart';
+import '../../widgets/computer_picker.dart';
+import '../../widgets/connection_sheet.dart' show openUsbTethering;
 import '../../widgets/feature_card.dart';
 import '../keyboard/keyboard_screen.dart';
 import '../media/media_screen.dart';
@@ -44,6 +48,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _open(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
+  /// Opens a feature after asking which computer to use (when there are
+  /// several).
+  Future<void> _openFeature(Widget screen) async {
+    if (await chooseComputer(context) && mounted) _open(screen);
+  }
+
   Future<void> _pair({String? manualHost}) =>
       Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => PairScreen(manualHost: manualHost)));
@@ -58,9 +68,41 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final l = conn.links[t]!;
     if (l.wanted || l.isConnected) {
       await conn.disconnectVia(t);
-    } else {
-      await conn.connectVia(t);
+      return;
     }
+    await conn.connectVia(t);
+    if (t != Transport.usb || !mounted || l.isConnected) return;
+    final atCable = await conn.cableFingerprints();
+    if (!mounted) return;
+    if (atCable.isEmpty) {
+      // The cable works through adb (USB debugging) or USB tethering. Only
+      // when neither got through, point to the tethering switch.
+      if (Platform.isAndroid) _showUsbHelp();
+      return;
+    }
+    // The cable goes to another paired computer: offer to switch to it.
+    final other = conn.computers.where((c) => atCable.contains(c.fingerprint)).firstOrNull;
+    final tr = context.l10n;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 8),
+        content: Text(l.error ?? tr.usbOtherComputer(other?.name ?? tr.anotherComputer)),
+        action: other == null
+            ? null
+            : SnackBarAction(label: tr.switchComputer, onPressed: () => conn.use(other)),
+      ),
+    );
+  }
+
+  void _showUsbHelp() {
+    final t = context.l10n;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 10),
+        content: Text(t.usbTetheringOff),
+        action: SnackBarAction(label: t.openSettings, onPressed: openUsbTethering),
+      ),
+    );
   }
 
   String _linkSubtitle(Transport t) {
@@ -122,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  _MediaCard(onOpen: () => _open(const MediaScreen())),
+                  _MediaCard(onOpen: () => _openFeature(const MediaScreen())),
                   const SizedBox(height: 14),
                   // Two cards side by side, as tall as their content needs at
                   // any text size, in either language.
@@ -200,8 +242,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         enabled: connected,
         actionIcon: Icons.near_me_outlined,
         actionLabel: t.start,
-        onAction: () => _open(const TrackpadScreen()),
-        onOpen: () => _open(const TrackpadScreen()),
+        onAction: () => _openFeature(const TrackpadScreen()),
+        onOpen: () => _openFeature(const TrackpadScreen()),
       ),
       FeatureCard(
         icon: Icons.keyboard,
@@ -211,8 +253,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         enabled: connected,
         actionIcon: Icons.keyboard_outlined,
         actionLabel: t.start,
-        onAction: () => _open(const KeyboardScreen()),
-        onOpen: () => _open(const KeyboardScreen()),
+        onAction: () => _openFeature(const KeyboardScreen()),
+        onOpen: () => _openFeature(const KeyboardScreen()),
       ),
     ];
   }
@@ -222,17 +264,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 class _MediaCard extends StatelessWidget {
   const _MediaCard({required this.onOpen});
 
+  /// Opens the media screen (asking which computer first).
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final s = Services.instance;
     final t = context.l10n;
-    void needLink(Feature f, VoidCallback start) {
+    // Asks which computer first; if that one isn't connected yet, the
+    // media screen opens and shows the connection progress.
+    Future<void> needLink(Feature f, VoidCallback start) async {
+      if (!await chooseComputer(context)) return;
       if (s.connection.isConnectedFor(f)) {
         start();
-      } else {
-        onOpen();
+      } else if (context.mounted) {
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MediaScreen()));
       }
     }
 
@@ -390,7 +436,7 @@ class _ConnectionCard extends StatelessWidget {
       LinkState.disconnected when c != null => (
         t.notConnected,
         conn.lastError ?? t.lastUsed(c.name),
-        _PillButton(icon: Icons.refresh, label: t.reconnect, onTap: conn.resume),
+        _PillButton(icon: Icons.refresh, label: t.reconnect, onTap: () => conn.use(c)),
       ),
       LinkState.disconnected => (
         t.connectYourComputer,
@@ -611,7 +657,7 @@ class _ComputerTile extends StatelessWidget {
           '${computer.os.label} · ${computer.lastHost ?? computer.hosts.firstOrNull ?? ''}'
           '${isCurrent && conn.isConnected ? ' · ${t.connectedLower}' : ''}',
         ),
-        onTap: () => conn.connect(computer),
+        onTap: () => conn.use(computer),
         trailing: PopupMenuButton<String>(
           onSelected: (v) async {
             if (v == 'forget') {
@@ -628,7 +674,7 @@ class _ComputerTile extends StatelessWidget {
               );
               if (ok ?? false) await conn.forget(computer);
             } else {
-              await conn.connect(computer);
+              await conn.use(computer);
             }
           },
           itemBuilder: (_) => [

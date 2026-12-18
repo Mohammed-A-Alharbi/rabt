@@ -45,19 +45,13 @@ mod other {
 #[cfg(not(windows))]
 pub use other::*;
 
-/// Name shown in video apps, e.g. "Rabt – Pixel 7 (USB)".
+/// Name shown in video apps, e.g. "Rabt – Pixel 7 (USB)", for the phone
+/// sending video now; None while no phone sends video.
 #[cfg(windows)]
-pub fn camera_name(shared: &SharedRef) -> String {
+pub fn camera_name(shared: &SharedRef) -> Option<String> {
     let inner = shared.inner.lock();
-    let pick = inner
-        .sessions
-        .iter()
-        .find(|s| s.camera)
-        .or_else(|| inner.sessions.first());
-    match pick {
-        Some(s) => format!("Rabt \u{2013} {} ({})", s.name, s.transport()),
-        None => "Rabt Camera".into(),
-    }
+    let s = inner.sessions.iter().find(|s| s.camera)?;
+    Some(format!("Rabt \u{2013} {} ({})", s.name, s.transport()))
 }
 
 // Layout shared with the camera plugin DLL. The path is relative to this file, so it
@@ -405,6 +399,11 @@ mod win {
         };
         let mut camera: Option<(IMFVirtualCamera, String)> = None;
         let mut failed_name: Option<String> = None;
+        // Starting the camera can fail for a moment (the Frame Server
+        // restarting, a rename racing an app): retry a few times before
+        // asking for setup.
+        let mut failures = 0u32;
+        let mut retry_at = std::time::Instant::now();
         loop {
             if registered_path().is_none() {
                 if let Some((cam, _)) = camera.take() {
@@ -423,7 +422,12 @@ mod win {
                 continue;
             }
 
-            let want = camera_name(&shared);
+            // Renaming removes and re-adds the camera, which apps notice and
+            // which can fail, so follow only a phone that is sending video;
+            // otherwise keep whatever name the camera has.
+            let want = camera_name(&shared)
+                .or_else(|| camera.as_ref().map(|(_, n)| n.clone()))
+                .unwrap_or_else(|| "Rabt Camera".into());
             let in_use = STATE
                 .lock()
                 .writer
@@ -434,6 +438,10 @@ mod win {
             // Renaming re-creates the camera, so never do it while an app uses it.
             // After a fresh setup, try again even if this name failed before.
             if RETRY.swap(false, Ordering::AcqRel) {
+                failed_name = None;
+                failures = 0;
+            }
+            if failed_name.is_some() && failures < 5 && std::time::Instant::now() >= retry_at {
                 failed_name = None;
             }
             if differs && !in_use && failed_name.as_deref() != Some(&want) {
@@ -449,11 +457,19 @@ mod win {
                         set_status(VcamStatus::Ready(want.clone()));
                         camera = Some((cam, want));
                         failed_name = None;
+                        failures = 0;
                     }
                     Err(e) => {
                         let msg = format!("Could not start the virtual camera: {}", e.message());
                         shared.log(msg.clone());
-                        set_status(VcamStatus::NeedsSetup(msg));
+                        failures += 1;
+                        if failures < 5 {
+                            set_status(VcamStatus::Busy("Starting the virtual camera…".into()));
+                            retry_at = std::time::Instant::now()
+                                + Duration::from_secs(2 * failures as u64);
+                        } else {
+                            set_status(VcamStatus::NeedsSetup(msg));
+                        }
                         failed_name = Some(want);
                     }
                 }
@@ -507,16 +523,23 @@ mod win {
             "$p = Start-Process -FilePath '{}' -ArgumentList {arg_list} -Verb RunAs -Wait -PassThru -WindowStyle Hidden; exit $p.ExitCode",
             exe.display()
         );
+        let reason_file = crate::config::config_dir()
+            .ok()
+            .map(|d| d.join("setup-error.txt"));
+        if let Some(f) = &reason_file {
+            let _ = std::fs::remove_file(f);
+        }
         let status = std::process::Command::new("powershell")
             .args(["-NoProfile", "-NonInteractive", "-Command", &script])
             .creation_flags(0x0800_0000)
             .status()?;
-        anyhow::ensure!(
-            status.success(),
-            "setup was cancelled or failed (code {:?})",
-            status.code()
-        );
-        Ok(())
+        if status.success() {
+            return Ok(());
+        }
+        match reason_file.and_then(|f| std::fs::read_to_string(f).ok()) {
+            Some(reason) if !reason.trim().is_empty() => anyhow::bail!("{}", reason.trim()),
+            _ => anyhow::bail!("setup was cancelled at the Windows prompt"),
+        }
     }
 
     /// Runs inside the elevated process: `--elevated-setup camera audio`.
@@ -546,16 +569,13 @@ mod win {
         )
         .join("Rabt");
         std::fs::create_dir_all(&dir)?;
-        let dst = dir.join("rabt_vcam.dll");
-        if std::fs::copy(&src, &dst).is_err() {
-            // The Frame Server keeps the old DLL loaded; restart it.
-            for svc in ["FrameServerMonitor", "FrameServer"] {
-                let _ = std::process::Command::new("sc")
-                    .args(["stop", svc])
-                    .status();
-            }
-            std::thread::sleep(Duration::from_secs(2));
-            std::fs::copy(&src, &dst).context("copying rabt_vcam.dll")?;
+        // Each build gets its own file name. The DLL already installed is
+        // usually loaded (by the Frame Server, by apps, by Rabt itself) and
+        // can't be overwritten; a new name never needs to be.
+        let bytes = std::fs::read(&src).context("reading rabt_vcam.dll")?;
+        let dst = dir.join(format!("rabt_vcam-{:016x}.dll", fnv1a(&bytes)));
+        if std::fs::read(&dst).ok().as_deref() != Some(&bytes[..]) {
+            std::fs::write(&dst, &bytes).context("copying rabt_vcam.dll")?;
         }
         // The Frame Server runs as LocalService; let it read the DLL.
         let _ = std::process::Command::new("icacls")
@@ -570,6 +590,22 @@ mod win {
             let register: unsafe extern "system" fn() -> HRESULT = std::mem::transmute(f);
             register().ok().context("registering the camera")?;
         }
+        // Older copies: removed once nothing has them loaded any more.
+        if let Ok(entries) = std::fs::read_dir(&dir) {
+            for e in entries.flatten() {
+                let name = e.file_name().to_string_lossy().to_lowercase();
+                if name.starts_with("rabt_vcam") && name.ends_with(".dll") && e.path() != dst {
+                    let _ = std::fs::remove_file(e.path());
+                }
+            }
+        }
         Ok(())
+    }
+
+    /// FNV-1a: a stable fingerprint of the DLL's contents for its file name.
+    fn fnv1a(bytes: &[u8]) -> u64 {
+        bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| {
+            (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3)
+        })
     }
 }
