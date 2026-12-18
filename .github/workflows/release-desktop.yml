@@ -127,7 +127,7 @@ jobs:
 
           NOTES
           python3 -c "import sys; sys.path.insert(0, 'tools'); import package_release as p; print(p.release_notes('Desktop', sys.argv[1]))" "$VERSION" >> notes.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: Rabt Desktop ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
