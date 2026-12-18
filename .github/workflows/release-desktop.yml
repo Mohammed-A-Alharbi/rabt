@@ -113,7 +113,7 @@ jobs:
           sparse-checkout: |
             CHANGELOG.md
             tools/package_release.py
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
