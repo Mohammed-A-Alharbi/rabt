@@ -59,6 +59,20 @@ Team ID. To receive LAN discovery broadcasts on iOS you also need Apple's
 Debug builds and contributor release builds are signed with the debug key automatically.
 For a real release key see [releasing.md](releasing.md).
 
+## Developing on more than one computer
+
+Rabt is developed on Windows and on a 64-bit Raspberry Pi. What is released must not depend on which one was used:
+
+- Use Flutter 3.47.8, the version in `.github/workflows/ci.yml`, and Rust from [rustup](https://rustup.rs), not from the Linux distribution.
+- Commit `Cargo.lock` and `pubspec.lock`, and build releases with `--locked`.
+- Linux means x86-64 and ARM64. Do not write one processor into paths, packages or downloads.
+- File names differ by capitals on Linux. Do not use paths of one computer.
+- On a Raspberry Pi with 4 GB, build with `CARGO_BUILD_JOBS=2`.
+- Release the phone app only where the release key is. Phones refuse an update signed with another key.
+  A build without it uses the debug key of whichever computer made it: 0.1.0 and 0.2.0 were signed
+  with two different ones, so 0.2.0 does not install over 0.1.0. Create the release key before the
+  next release ([releasing.md](releasing.md)).
+
 ## Running both locally
 
 1. `cargo run` in `desktop/`.

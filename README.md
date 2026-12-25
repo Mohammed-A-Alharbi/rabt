@@ -57,7 +57,7 @@ Rabt is two apps, released separately. Get them from the [Releases](../../releas
 
 | App | Runs on | Files | Tag |
 | --- | --- | --- | --- |
-| **Rabt Desktop** | Windows 10/11, macOS 12+, Linux x86‑64 | `rabt-desktop-windows-x64.zip`, `rabt-desktop-macos-arm64.zip` / `-x64.zip`, `rabt-desktop-linux-x64.tar.gz` | `desktop-vX.Y.Z` |
+| **Rabt Desktop** | Windows 10/11, macOS 12+, Linux x86‑64 and ARM64 | `rabt-desktop-windows-x64.zip`, `rabt-desktop-macos-arm64.zip` / `-x64.zip`, `rabt-desktop-linux-x64.tar.gz` / `-arm64.tar.gz` | `desktop-vX.Y.Z` |
 | **Rabt Mobile** | Android 7+, iPhone and iPad with iOS / iPadOS 15+ | `rabt-mobile-android.apk`, `rabt-mobile-ios-unsigned.ipa` | `mobile-vX.Y.Z` |
 
 The iOS build is unsigned until Rabt is on the App Store: sideload it or build it with Xcode

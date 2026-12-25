@@ -24,7 +24,7 @@ Download both from the project's **Releases** page.
 4. Grant **System Settings → Privacy & Security → Accessibility → Rabt**. Without it, the
    trackpad and keyboard cannot control the Mac. Restart Rabt after granting it.
 
-### Linux (x86-64)
+### Linux (x86-64, or ARM64 such as a Raspberry Pi: use the `arm64` file)
 
 ```bash
 tar xzf rabt-desktop-linux-x64.tar.gz
