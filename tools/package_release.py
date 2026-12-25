@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import platform
 import re
 import shutil
@@ -104,9 +105,16 @@ def package_desktop(build: bool) -> None:
     finish(out, release_notes("Desktop", version))
 
 
-def package_mobile(build: bool) -> None:
+def package_mobile(build: bool, debug_key: bool) -> None:
     version = mobile_version()
     if build:
+        # Without the release key Gradle signs with this computer's own debug
+        # key. Phones refuse an update signed on another computer.
+        if not debug_key and not (MOBILE / "android" / "key.properties").exists() and not os.environ.get("RABT_KEYSTORE_PATH"):
+            sys.exit(
+                "The release key is not on this computer. See docs/releasing.md.\n"
+                "For testing, --debug-key signs with this computer's own key. Such an app cannot be updated from another computer."
+            )
         run(["flutter", "build", "apk", "--release"], MOBILE)
         run(["flutter", "build", "appbundle", "--release"], MOBILE)
     out = RELEASES / "mobile" / f"v{version}"
@@ -126,11 +134,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("app", choices=["desktop", "mobile", "all"])
     ap.add_argument("--no-build", action="store_true", help="package existing build outputs")
+    ap.add_argument("--debug-key", action="store_true", help="sign the phone app with this computer's debug key")
     args = ap.parse_args()
     if args.app in ("desktop", "all"):
         package_desktop(not args.no_build)
     if args.app in ("mobile", "all"):
-        package_mobile(not args.no_build)
+        package_mobile(not args.no_build, args.debug_key)
 
 
 if __name__ == "__main__":
