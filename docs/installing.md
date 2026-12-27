@@ -32,9 +32,21 @@ tar xzf rabt-desktop-linux-x64.tar.gz
 ./rabt-desktop --headless     # no window; prints the QR code in the terminal
 ```
 
-Runtime needs: an X11 session (or XWayland apps on Wayland), ALSA/PulseAudio/PipeWire and
+Runtime needs: an X11 or Wayland session, ALSA/PulseAudio/PipeWire and
 WebKitGTK 4.1 for the window (`sudo apt install libwebkit2gtk-4.1-0` on Debian/Ubuntu,
 `webkit2gtk4.1` on Fedora; most desktops already have it). `--headless` needs none of it.
+On **Wayland** Rabt controls the computer through a virtual keyboard and mouse, which your user
+must be allowed to create. Without this it only reaches XWayland apps:
+
+```bash
+echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/99-rabt-uinput.rules
+echo uinput | sudo tee /etc/modules-load.d/rabt.conf
+sudo usermod -aG input "$USER"   # then restart the computer
+sudo apt install wtype            # to type Arabic and other letters that are not on a US keyboard
+```
+
+Members of the `input` group can read and send all keyboard and mouse input, so only add yourself.
+
 If you use a firewall, open TCP 47800 (session) and UDP 47801 (discovery) on your LAN:
 
 ```bash

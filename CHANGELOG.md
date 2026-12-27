@@ -10,6 +10,10 @@ and **Mobile** (`mobile-vX.Y.Z` tags). Format follows
 
 ## [Unreleased]
 
+### Added
+- Desktop, Linux: the trackpad and keyboard work in Wayland sessions, in every app, through a
+  virtual keyboard and mouse. See [installing.md](docs/installing.md) for the one-time setup.
+
 ## [Mobile 0.2.0] - 2026-12-18
 
 ### Added
