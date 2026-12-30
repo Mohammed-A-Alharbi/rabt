@@ -25,8 +25,8 @@ reset (pair again), or something is impersonating your computer — don't contin
 
 - **macOS:** grant Accessibility (System Settings → Privacy & Security → Accessibility). If it is
   already on, remove Rabt from the list, add it again and restart Rabt.
-- **Linux Wayland:** compositors block synthetic input for native Wayland apps. Log in with an
-  *X11 session* (e.g. "Ubuntu on Xorg"), or use XWayland apps. libei support is on the roadmap.
+- **Linux Wayland:** Rabt needs permission to create a virtual keyboard and mouse. Do the one-time
+  setup in [installing.md](installing.md), then restart. Without it only XWayland apps react.
 - **Windows:** Rabt cannot control windows of apps running as administrator unless Rabt also runs
   as administrator (Windows UIPI). The secure desktop (UAC prompts, Ctrl+Alt+Del) cannot be controlled.
 

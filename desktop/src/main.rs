@@ -20,6 +20,8 @@ mod protocol;
 mod secure_input;
 mod server;
 mod state;
+#[cfg(target_os = "linux")]
+mod uinput;
 mod usb;
 mod vcam;
 mod video;

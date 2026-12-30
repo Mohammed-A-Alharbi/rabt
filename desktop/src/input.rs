@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 use tracing::{error, warn};
 
 use crate::protocol::{Modifier, MouseButton, PressAction};
+#[cfg(target_os = "linux")]
+use crate::uinput::{self, Uinput};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub enum InputCmd {
@@ -132,27 +134,112 @@ impl ErrorLog {
 /// The platform input handle plus what is currently held down, so a
 /// session that drops can release it.
 pub struct Injector {
-    enigo: Enigo,
+    enigo: Option<Enigo>,
+    /// Used instead of `enigo` in a Wayland session.
+    #[cfg(target_os = "linux")]
+    uinput: Option<Uinput>,
+    #[cfg(target_os = "linux")]
+    held_codes: Vec<evdev::KeyCode>,
     held_buttons: HashSet<MouseButton>,
     held_keys: Vec<Key>,
 }
 
 impl Injector {
     pub fn new() -> Result<Self, enigo::NewConError> {
+        #[cfg(target_os = "linux")]
+        let uinput = uinput::wanted().then(Uinput::new).and_then(|r| {
+            r.inspect_err(|e| warn!("no virtual keyboard and mouse, using X11: {e}"))
+                .ok()
+        });
+        #[cfg(target_os = "linux")]
+        let needs_enigo = uinput.is_none();
+        #[cfg(not(target_os = "linux"))]
+        let needs_enigo = true;
         Ok(Injector {
-            enigo: Enigo::new(&Settings::default())?,
+            enigo: if needs_enigo {
+                Some(Enigo::new(&Settings::default())?)
+            } else {
+                None
+            },
+            #[cfg(target_os = "linux")]
+            uinput,
+            #[cfg(target_os = "linux")]
+            held_codes: Vec::new(),
             held_buttons: HashSet::new(),
             held_keys: Vec::new(),
         })
     }
 
     pub fn apply(&mut self, cmd: InputCmd) -> enigo::InputResult<()> {
-        apply(
-            &mut self.enigo,
-            cmd,
-            &mut self.held_buttons,
-            &mut self.held_keys,
-        )
+        #[cfg(target_os = "linux")]
+        if let Some(device) = &mut self.uinput {
+            return apply_uinput(device, cmd, &mut self.held_codes).map_err(|e| {
+                warn!("virtual keyboard and mouse: {e}");
+                enigo::InputError::Simulate("the virtual keyboard and mouse failed")
+            });
+        }
+        match &mut self.enigo {
+            Some(enigo) => apply(enigo, cmd, &mut self.held_buttons, &mut self.held_keys),
+            None => Ok(()),
+        }
+    }
+}
+
+/// The same commands on the kernel's virtual keyboard and mouse.
+#[cfg(target_os = "linux")]
+fn apply_uinput(
+    device: &mut Uinput,
+    cmd: InputCmd,
+    held: &mut Vec<evdev::KeyCode>,
+) -> std::io::Result<()> {
+    let (key, mods, action) = match cmd {
+        InputCmd::Move(dx, dy) => return device.move_by(dx, dy),
+        InputCmd::Scroll(dx, dy) => return device.scroll(dx, dy),
+        InputCmd::Text(s) => {
+            for (i, line) in s.split('\n').enumerate() {
+                if i > 0 {
+                    device.click(evdev::KeyCode::KEY_ENTER)?;
+                }
+                if !line.is_empty() {
+                    device.text(line)?;
+                }
+            }
+            return Ok(());
+        }
+        InputCmd::ReleaseAll => {
+            for key in held.drain(..) {
+                let _ = device.press(key, false);
+            }
+            return Ok(());
+        }
+        InputCmd::Button(b, action, mods) => (uinput::button(b), mods, action),
+        InputCmd::Key(name, mods, action) => {
+            let Some(key) = uinput::key(&name) else {
+                warn!("unknown key name {name:?}");
+                return Ok(());
+            };
+            (key, mods, action)
+        }
+    };
+    match action {
+        PressAction::Click => {
+            for m in &mods {
+                device.press(uinput::modifier(*m), true)?;
+            }
+            let result = device.click(key);
+            for m in mods.iter().rev() {
+                let _ = device.press(uinput::modifier(*m), false);
+            }
+            result
+        }
+        PressAction::Down => {
+            held.push(key);
+            device.press(key, true)
+        }
+        PressAction::Up => {
+            held.retain(|k| *k != key);
+            device.press(key, false)
+        }
     }
 }
 

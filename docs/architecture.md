@@ -64,7 +64,7 @@ slow OS call never stalls the network.
 
 | | Windows | macOS | Linux |
 | --- | --- | --- | --- |
-| Input | `SendInput` | `CGEvent` (needs Accessibility) | X11 XTest (Wayland: XWayland apps only) |
+| Input | `SendInput` | `CGEvent` (needs Accessibility) | X11 XTest; on Wayland a virtual device (`uinput.rs`), else XWayland apps only |
 | Mic sink | WASAPI → VB-CABLE | CoreAudio → BlackHole | ALSA/Pulse/PipeWire → `rabt_mic` null sink |
 | Config | `%APPDATA%\rabt\Rabt\config` | `~/Library/Application Support/io.github.rabt.Rabt` | `~/.config/rabt` |
 
