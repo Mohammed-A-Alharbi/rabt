@@ -49,7 +49,7 @@ tauri-build = { version = "2", features = [] }
 evdev = "0.13"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Win32_Devices_Properties",
     "Win32_Foundation",
     "Win32_Media_Audio",
